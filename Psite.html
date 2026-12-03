@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nathan Willington — AI · Comp Bio · Math & Physics</title>
+<style>
+  :root{
+    --bg:#03040a;
+    --cyan:#22e6ff;
+    --magenta:#ff2bd6;
+    --violet:#8b6bff;
+    --ink:#9fb3c8;
+    --dim:#5c6f85;
+    --line:rgba(34,230,255,.16);
+    --font:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+           "PingFang SC","Microsoft YaHei", monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font);
+    font-size:15px;
+    line-height:1.8;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:rgba(34,230,255,.28);color:#fff;}
+  a{color:inherit;text-decoration:none;}
+
+  #bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  .scanlines{
+    position:fixed;inset:0;z-index:9000;pointer-events:none;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,.025) 0px,
+      rgba(255,255,255,.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode:overlay;
+    opacity:.55;
+  }
+  .vignette{
+    position:fixed;inset:0;z-index:8000;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 40%,
+      transparent 0%, transparent 45%, rgba(0,0,0,.55) 100%);
+  }
+  .glow-top{
+    position:fixed;top:-30vh;left:50%;transform:translateX(-50%);
+    width:120vw;height:60vh;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at center,
+      rgba(34,230,255,.10), transparent 65%);
+    filter:blur(30px);
+  }
+
+  #loader{
+    position:fixed;inset:0;z-index:10000;
+    background:#03040a;
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity .7s ease, visibility .7s;
+  }
+  #loader.done{opacity:0;visibility:hidden;}
+  .boot{
+    width:min(560px,86vw);
+    font-size:12.5px;
+    letter-spacing:.05em;
+    color:var(--cyan);
+    line-height:2;
+  }
+  .boot .bl{opacity:0;animation:blIn .3s forwards;}
+  @keyframes blIn{to{opacity:1;}}
+  .boot .bl:last-child{color:var(--magenta);text-shadow:0 0 12px rgba(255,43,214,.8);}
+  .boot-bar{
+    height:2px;margin-top:20px;
+    background:rgba(34,230,255,.15);
+    overflow:hidden;
+  }
+  .boot-bar i{
+    display:block;height:100%;width:0;
+    background:linear-gradient(90deg,var(--cyan),var(--magenta));
+    transition:width .18s linear;
+    box-shadow:0 0 10px var(--cyan);
+  }
+
+  #progress{
+    position:fixed;top:0;left:0;height:2px;width:0;
+    background:linear-gradient(90deg,var(--cyan),var(--magenta));
+    z-index:9500;
+    box-shadow:0 0 10px rgba(34,230,255,.7);
+  }
+
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:900;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:10px 16px;
+    padding:22px clamp(20px,5vw,54px);
+    transition:background .4s, backdrop-filter .4s, padding .4s, border-color .4s;
+    border-bottom:1px solid transparent;
+  }
+  nav.scrolled{
+    padding:14px clamp(20px,5vw,54px);
+    background:rgba(3,6,14,.72);
+    backdrop-filter:blur(14px);
+    border-bottom-color:var(--line);
+  }
+  .logo{
+    font-size:14px;letter-spacing:.28em;color:#e8faff;font-weight:700;
+  }
+  .logo span{color:var(--magenta);}
+  nav ul{
+    display:flex;gap:clamp(14px,3vw,34px);list-style:none;
+    font-size:12px;letter-spacing:.16em;
+  }
+  nav a{
+    color:var(--dim);position:relative;padding:4px 0;
+    transition:color .3s;
+  }
+  nav a::after{
+    content:'';position:absolute;left:0;bottom:0;height:1px;width:0;
+    background:var(--cyan);transition:width .3s;
+    box-shadow:0 0 8px var(--cyan);
+  }
+  nav a:hover{color:var(--cyan);}
+  nav a:hover::after{width:100%;}
+
+  main{position:relative;z-index:2;}
+  .wrap{width:min(1100px,88vw);margin:0 auto;}
+  section{padding:clamp(80px,11vh,140px) 0;scroll-margin-top:90px;}
+
+  #hero{
+    min-height:100vh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding-top:120px;position:relative;
+  }
+  .hero-tag{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:11px;letter-spacing:.32em;color:var(--cyan);
+    border:1px solid var(--line);
+    padding:6px 14px;
+    width:fit-content;
+    margin-bottom:34px;
+    background:rgba(34,230,255,.04);
+  }
+  .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--cyan);
+    box-shadow:0 0 10px var(--cyan);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;transform:scale(1);}
+    50%{opacity:.35;transform:scale(.7);}
+  }
+
+  h1.glitch{
+    font-size:clamp(44px,10vw,116px);
+    line-height:.95;
+    font-weight:800;
+    letter-spacing:.06em;
+    color:#eaf8ff;
+    position:relative;
+    display:inline-block;
+    text-shadow:0 0 34px rgba(34,230,255,.35);
+  }
+  h1.glitch::before,
+  h1.glitch::after{
+    content:attr(data-text);
+    position:absolute;left:0;top:0;
+    width:100%;
+    pointer-events:none;
+  }
+  h1.glitch::before{
+    color:var(--cyan);
+    clip-path:inset(0 0 58% 0);
+    animation:gl1 3.4s infinite steps(2,end);
+    opacity:.85;
+  }
+  h1.glitch::after{
+    color:var(--magenta);
+    clip-path:inset(46% 0 0 0);
+    animation:gl2 2.7s infinite steps(2,end);
+    opacity:.85;
+  }
+  @keyframes gl1{
+    0%,88%,100%{transform:translate(0,0);}
+    90%{transform:translate(-4px,-2px);}
+    94%{transform:translate(3px,1px);}
+  }
+  @keyframes gl2{
+    0%,86%,100%{transform:translate(0,0);}
+    88%{transform:translate(4px,2px);}
+    92%{transform:translate(-3px,-1px);}
+  }
+
+  .hero-sub{
+    margin-top:26px;
+    font-size:clamp(13px,1.6vw,16px);
+    letter-spacing:.14em;
+    color:var(--dim);
+    max-width:680px;
+  }
+  .hero-sub b{color:var(--cyan);font-weight:500;}
+
+  .typed-line{
+    margin-top:18px;
+    font-size:clamp(13px,1.6vw,15px);
+    color:#d6ecff;
+    min-height:1.9em;
+    letter-spacing:.06em;
+  }
+  .caret{color:var(--magenta);animation:blink 1s steps(2) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  .hero-actions{
+    display:flex;gap:16px;flex-wrap:wrap;margin-top:44px;
+  }
+  .btn{
+    position:relative;
+    display:inline-block;
+    padding:13px 30px;
+    font-size:12px;letter-spacing:.2em;
+    color:var(--cyan);
+    border:1px solid rgba(34,230,255,.4);
+    background:rgba(34,230,255,.05);
+    overflow:hidden;
+    transition:.35s;
+  }
+  .btn::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(120deg,transparent,rgba(34,230,255,.35),transparent);
+    transform:translateX(-120%);
+    transition:transform .6s;
+  }
+  .btn:hover{color:#03040a;background:var(--cyan);box-shadow:0 0 28px rgba(34,230,255,.5);}
+  .btn:hover::before{transform:translateX(120%);}
+  .btn.ghost{
+    color:var(--magenta);
+    border-color:rgba(255,43,214,.4);
+    background:rgba(255,43,214,.05);
+  }
+  .btn.ghost:hover{color:#03040a;background:var(--magenta);box-shadow:0 0 28px rgba(255,43,214,.5);}
+
+  .scroll-hint{
+    position:absolute;bottom:40px;left:0;
+    font-size:10.5px;letter-spacing:.34em;color:var(--dim);
+    display:flex;align-items:center;gap:12px;
+  }
+  .scroll-hint .bar{
+    width:52px;height:1px;background:var(--line);position:relative;overflow:hidden;
+  }
+  .scroll-hint .bar::after{
+    content:'';position:absolute;left:-100%;top:0;width:100%;height:100%;
+    background:var(--cyan);animation:sweep 2.2s infinite;
+  }
+  @keyframes sweep{0%{left:-100%;}60%,100%{left:100%;}}
+
+  /* ============ 标题 ============ */
+  .sec-title{
+    display:flex;align-items:baseline;gap:16px;
+    font-size:clamp(19px,2.6vw,26px);
+    font-weight:600;
+    letter-spacing:.14em;
+    color:#e8f8ff;
+    margin-bottom:clamp(32px,5vw,52px);
+  }
+  .sec-title em{
+    font-style:normal;
+    font-size:11px;letter-spacing:.2em;
+    color:var(--cyan);
+    border:1px solid var(--line);
+    padding:3px 9px;
+    background:rgba(34,230,255,.05);
+  }
+  .sec-title::after{
+    content:'';flex:1;height:1px;
+    background:linear-gradient(90deg,var(--line),transparent);
+    transform:translateY(-4px);
+  }
+
+  .comments{display:flex;flex-direction:column;gap:16px;}
+  .comment{
+    position:relative;
+    padding:26px clamp(20px,3vw,34px);
+    background:linear-gradient(110deg,rgba(12,22,38,.72),rgba(5,8,18,.35));
+    border:1px solid rgba(34,230,255,.1);
+    border-left:2px solid rgba(34,230,255,.45);
+    transition:border-color .35s, transform .35s, background .35s;
+  }
+  .comment:hover{
+    border-left-color:var(--magenta);
+    background:linear-gradient(110deg,rgba(18,26,48,.85),rgba(6,9,20,.4));
+    transform:translateX(6px);
+  }
+  .c-head{
+    display:flex;align-items:center;gap:14px;margin-bottom:14px;
+    font-size:11px;letter-spacing:.2em;
+  }
+  .c-num{color:var(--dim);}
+  .c-tag{
+    color:var(--cyan);
+    border:1px solid var(--line);
+    padding:1px 8px;
+    font-size:10px;
+  }
+  .c-text{
+    font-size:clamp(14px,1.7vw,16.5px);
+    line-height:1.95;
+    color:#d9ecf8;
+    letter-spacing:.02em;
+  }
+  .c-date{
+    margin-top:14px;font-size:11px;letter-spacing:.14em;color:var(--dim);
+  }
+
+  .pubs{display:flex;flex-direction:column;}
+  .pub{
+    display:grid;
+    grid-template-columns:64px 1fr auto;
+    align-items:center;
+    gap:clamp(14px,3vw,30px);
+    padding:26px 10px;
+    border-bottom:1px solid rgba(34,230,255,.09);
+    position:relative;
+    transition:padding .35s, background .35s;
+  }
+  .pub::before{
+    content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+    background:var(--cyan);
+    transform:scaleY(0);transform-origin:top;
+    transition:transform .4s;
+    box-shadow:0 0 14px var(--cyan);
+  }
+  .pub:hover::before{transform:scaleY(1);}
+  .pub:hover{padding-left:22px;background:rgba(34,230,255,.025);}
+  .pub-idx{
+    font-size:11px;letter-spacing:.18em;color:var(--dim);
+  }
+  .pub-main h3{
+    font-size:clamp(14px,1.8vw,16.5px);
+    font-weight:500;
+    color:#e2f3ff;
+    letter-spacing:.02em;
+    line-height:1.6;
+    transition:color .3s;
+  }
+  .pub:hover .pub-main h3{color:var(--cyan);}
+  .pub-meta{
+    margin-top:8px;font-size:11.5px;letter-spacing:.1em;color:var(--dim);
+  }
+  .pub-meta b{color:var(--magenta);font-weight:400;}
+  .pub-tag{
+    font-size:10px;letter-spacing:.16em;color:var(--violet);
+    border:1px solid rgba(139,107,255,.35);
+    padding:4px 10px;
+    white-space:nowrap;
+    transition:.3s;
+  }
+  .pub:hover .pub-tag{
+    color:#03040a;background:var(--violet);
+    box-shadow:0 0 20px rgba(139,107,255,.6);
+  }
+
+  footer{
+    position:relative;z-index:2;
+    padding:clamp(70px,10vh,110px) 0 50px;
+    border-top:1px solid rgba(34,230,255,.1);
+    text-align:center;
+  }
+  .foot-title{
+    font-size:clamp(22px,4vw,34px);
+    letter-spacing:.24em;
+    color:#eaf8ff;
+    font-weight:600;
+    margin-bottom:18px;
+    text-shadow:0 0 30px rgba(34,230,255,.35);
+  }
+  footer p{
+    font-size:13px;color:var(--dim);letter-spacing:.08em;
+  }
+  .links{
+    display:flex;justify-content:center;flex-wrap:wrap;
+    gap:clamp(14px,3vw,32px);
+    margin:38px 0 46px;
+    font-size:11.5px;letter-spacing:.2em;
+  }
+  .links a{
+    color:var(--dim);
+    border-bottom:1px solid transparent;
+    padding-bottom:3px;
+    transition:.3s;
+  }
+  .links a:hover{color:var(--cyan);border-bottom-color:var(--cyan);}
+  .foot-note{
+    font-size:10.5px;letter-spacing:.14em;color:#364656;
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(26px);
+    transition:opacity .8s cubic-bezier(.2,.8,.2,1),
+               transform .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .reveal.in{opacity:1;transform:none;}
+
+  @media (max-width:760px){
+    body{font-size:14px;}
+    nav ul{font-size:10.5px;letter-spacing:.1em;gap:12px;}
+    nav{padding:16px 18px;}
+    .pub{grid-template-columns:44px 1fr;row-gap:10px;}
+    .pub-tag{grid-column:2;justify-self:start;}
+    .comment:hover{transform:none;}
+    .scroll-hint{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+    .reveal{opacity:1;transform:none;}
+  }
+</style>
+</head>
+<body>
+
+
+<div id="loader">
+  <div class="boot">
+    <div id="bootLog"></div>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+  </div>
+</div>
+
+
+<canvas id="bg"></canvas>
+<div class="glow-top"></div>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<div id="progress"></div>
+
+
+<nav id="nav">
+  <div class="logo">Nathan<span>//</span>Willington</div>
+  <ul>
+    <li><a href="#updates">UPDATES</a></li>
+	<li><a href="#comments">NOTES</a></li>
+    <li><a href="#research">RESEARCH</a></li>
+    <li><a href="#contact">CONTACT</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  
+  <section id="updates">
+    <div class="wrap">
+      <h2 class="sec-title reveal">
+        <em>01</em> RECENT UPDATE
+      </h2>
+	  
+  <section id="hero">
+    <div class="wrap">
+      <div class="hero-tag">
+        <span class="dot"></span> SYSTEM ONLINE
+      </div>
+
+      <h1 class="glitch" data-text="Nathan Willington">Nathan Willington</h1>
+
+      <p class="hero-sub">
+        Computer Science <b>·</b> Biology <b>·</b> Mathematics <b>·</b> Physics <b>·</b>
+      </p>
+
+      <p class="typed-line">&gt; <span id="typed"></span><span class="caret">_</span></p>
+
+      <div class="hero-actions">
+        <a class="btn" href="#research">VIEW RESEARCH</a>
+        <a class="btn ghost" href="#comments">READ NOTES</a>
+      </div>
+
+      <div class="scroll-hint"><span class="bar"></span> SCROLL</div>
+    </div>
+	
+  </section>
+        <div class="pubs">
+        <a class="pub reveal" href="#">
+          <div class="pub-idx">2025.12</div>
+          <div class="pub-main">
+            <h3>TBA</h3>
+            <div class="pub-meta">[SHORT DESCRIPTION]</div>
+          </div>
+          <div class="pub-tag">[TYPE]</div>
+        </a>
+      </div>
+    </div>
+  </section>
+  
+  <section id="comments">
+    <div class="wrap">
+      <h2 class="sec-title reveal">
+        <em>01</em> NOTES / COMMENTS
+      </h2>
+
+      <div class="comments">
+        <article class="comment reveal">
+          <div class="c-head"><span class="c-num">[ 01 ]</span><span class="c-tag">[TAG]</span></div>
+          <p class="c-text">TBA</p>
+          <div class="c-date">[DATE] · [TOPIC]</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="research">
+    <div class="wrap">
+      <h2 class="sec-title reveal">
+        <em>02</em> RESEARCH OUTPUT
+      </h2>
+
+      <div class="pubs">
+        <a class="pub reveal" href="#">
+          <div class="pub-idx">P.01</div>
+          <div class="pub-main">
+            <h3>TBA</h3>
+            <div class="pub-meta">[VENUE YEAR] · <b>[AUTHOR ROLE]</b></div>
+          </div>
+          <div class="pub-tag">[TAG]</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="wrap">
+      <div class="foot-title">ESTABLISH CONNECTION</div>
+
+      <div class="links">
+        <a href="mailto:artificialmindset@proton.me">EMAIL</a>
+      </div>
+
+      <div class="foot-note">© 2025 Nathan Willington · AI.</div>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+
+(function boot(){
+  const lines = [
+    '> BOOT SEQUENCE INITIATED',
+    '> LOADING MODULES: CS / BIO / MATH / PHYSICS',
+    '> CALIBRATING NEURAL INTERFACE ...',
+    '> DECRYPTING PROFILE ......... OK',
+    '> ACCESS GRANTED'
+  ];
+  const logEl = document.getElementById('bootLog');
+  const barEl = document.getElementById('bootBar');
+  let i = 0;
+
+  function step(){
+    if (i < lines.length){
+      const d = document.createElement('div');
+      d.className = 'bl';
+      d.textContent = lines[i];
+      logEl.appendChild(d);
+      i++;
+      barEl.style.width = (i / lines.length * 100) + '%';
+      setTimeout(step, 150 + Math.random() * 130);
+    } else {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('done');
+      }, 340);
+    }
+  }
+  setTimeout(step, 160);
+})();
+
+
+(function canvasBG(){
+  const c   = document.getElementById('bg');
+  const ctx = c.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let w = 0, h = 0;
+  const pts   = [];
+  const stars = [];
+  const mouse = { x: -9999, y: -9999, on: false };
+
+  function init(){
+    pts.length = 0;
+    stars.length = 0;
+
+    const n = Math.min(110, Math.round(w * h / 16000));
+    for (let i = 0; i < n; i++){
+      pts.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.26,
+        vy: (Math.random() - 0.5) * 0.26,
+        r: Math.random() * 1.5 + 0.7
+      });
+    }
+
+    const sn = Math.min(190, Math.round(w * h / 9000));
+    for (let i = 0; i < sn; i++){
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        z: Math.random() * 0.85 + 0.15,
+        s: Math.random() * 1.2 + 0.3
+      });
+    }
+  }
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    c.width  = Math.floor(w * dpr);
+    c.height = Math.floor(h * dpr);
+    c.style.width  = w + 'px';
+    c.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    init();
+    if (reduce) renderStatic();
+  }
+
+  function renderStatic(){
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars){
+      ctx.globalAlpha = 0.15 + s.z * 0.5;
+      ctx.fillStyle = '#7fb8d8';
+      ctx.fillRect(s.x, s.y, s.s, s.s);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, w, h);
+
+    for (const s of stars){
+      s.y += s.z * 0.14;
+      if (s.y > h){ s.y = -4; s.x = Math.random() * w; }
+      ctx.globalAlpha = 0.12 + s.z * 0.5;
+      ctx.fillStyle = s.z > 0.75 ? '#a9ecff' : '#4d708c';
+      ctx.fillRect(s.x, s.y, s.s, s.s);
+    }
+    ctx.globalAlpha = 1;
+
+
+    for (const p of pts){
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+
+      if (mouse.on){
+        const dx = p.x - mouse.x;
+        const dy = p.y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 24000 && d2 > 1){
+          const d = Math.sqrt(d2);
+          const f = (1 - d / 155) * 0.28;
+          p.vx += (dx / d) * f;
+          p.vy += (dy / d) * f;
+        }
+      }
+
+      p.vx *= 0.994;
+      p.vy *= 0.994;
+      const sp = Math.hypot(p.vx, p.vy);
+      if (sp > 0.9){ p.vx = p.vx / sp * 0.9; p.vy = p.vy / sp * 0.9; }
+    }
+
+    const MAXD2 = 15500;
+    for (let i = 0; i < pts.length; i++){
+      const a = pts[i];
+      for (let j = i + 1; j < pts.length; j++){
+        const b = pts[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < MAXD2){
+          const alpha = (1 - d2 / MAXD2) * 0.45;
+          ctx.strokeStyle = 'rgba(34,230,255,' + alpha.toFixed(3) + ')';
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    for (const p of pts){
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(120,240,255,.72)';
+      ctx.fill();
+    }
+
+
+    if (mouse.on){
+      const g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 170);
+      g.addColorStop(0, 'rgba(34,230,255,.10)');
+      g.addColorStop(0.55, 'rgba(139,107,255,.05)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(mouse.x, mouse.y, 170, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => {
+    clearTimeout(resize._t);
+    resize._t = setTimeout(resize, 160);
+  });
+
+  window.addEventListener('mousemove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.on = true;
+  }, { passive: true });
+
+  window.addEventListener('mouseleave', () => { mouse.on = false; });
+
+  resize();
+  if (!reduce) requestAnimationFrame(draw);
+})();
+
+
+(function typewriter(){
+  const phrases = [
+    'Math, computer science,Biology, Physics, and the world in between',
+    'Understanding the Nature of Biological Intelligence',
+  ];
+  const el = document.getElementById('typed');
+  if (!el) return;
+
+  let phraseIndex = 0;
+  let charIndex = 0;
+  let deleting = false;
+
+  function tick(){
+    const full = phrases[phraseIndex];
+
+    if (!deleting){
+      charIndex++;
+      el.textContent = full.slice(0, charIndex);
+      if (charIndex === full.length){
+        deleting = true;
+        return setTimeout(tick, 1700);
+      }
+      setTimeout(tick, 85);
+    } else {
+      charIndex--;
+      el.textContent = full.slice(0, charIndex);
+      if (charIndex === 0){
+        deleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        return setTimeout(tick, 420);
+      }
+      setTimeout(tick, 34);
+    }
+  }
+  setTimeout(tick, 1400);
+})();
+
+
+(function scrollFX(){
+  const nav = document.getElementById('nav');
+  const bar = document.getElementById('progress');
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting){
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.14, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transitionDelay = (i % 5) * 70 + 'ms';
+    io.observe(el);
+  });
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    nav.classList.toggle('scrolled', y > 30);
+
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
