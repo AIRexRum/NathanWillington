@@ -61,19 +61,51 @@
     position:fixed;inset:0;z-index:10000;
     background:#03040a;
     display:flex;align-items:center;justify-content:center;
-    transition:opacity .7s ease, visibility .7s;
+    overflow:hidden;
+    transition:opacity 1s ease, visibility 1s;
   }
   #loader.done{opacity:0;visibility:hidden;}
+
+  #bootMatrix{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    z-index:0;
+    pointer-events:none;
+    opacity:.75;
+  }
+
   .boot{
+    position:relative;
+    z-index:2;
     width:min(560px,86vw);
+    padding:24px clamp(18px,4vw,30px) 26px;
     font-size:12.5px;
     letter-spacing:.05em;
     color:var(--cyan);
     line-height:2;
+    background:rgba(3,4,10,.55);
+    border:1px solid rgba(34,230,255,.18);
+    box-shadow:0 0 40px rgba(34,230,255,.08),
+               inset 0 0 30px rgba(34,230,255,.03);
+    backdrop-filter:blur(3px);
   }
-  .boot .bl{opacity:0;animation:blIn .3s forwards;}
+  .boot .bl{
+    opacity:0;
+    animation:blIn .3s forwards;
+    text-shadow:0 0 10px rgba(34,230,255,.45);
+  }
   @keyframes blIn{to{opacity:1;}}
-  .boot .bl:last-child{color:var(--magenta);text-shadow:0 0 12px rgba(255,43,214,.8);}
+
+  .boot .bl.granted{
+    color:var(--magenta);
+    text-shadow:0 0 12px rgba(255,43,214,.85);
+    animation:grantPulse 1s ease-in-out infinite;
+  }
+  @keyframes grantPulse{
+    0%,100%{opacity:1;}
+    50%{opacity:.35;}
+  }
+
   .boot-bar{
     height:2px;margin-top:20px;
     background:rgba(34,230,255,.15);
@@ -82,7 +114,7 @@
   .boot-bar i{
     display:block;height:100%;width:0;
     background:linear-gradient(90deg,var(--cyan),var(--magenta));
-    transition:width .18s linear;
+    transition:width .3s ease-out;
     box-shadow:0 0 10px var(--cyan);
   }
 
@@ -257,7 +289,6 @@
   }
   @keyframes sweep{0%{left:-100%;}60%,100%{left:100%;}}
 
-  /* ============ 标题 ============ */
   .sec-title{
     display:flex;align-items:baseline;gap:16px;
     font-size:clamp(19px,2.6vw,26px);
@@ -397,6 +428,95 @@
     font-size:10.5px;letter-spacing:.14em;color:#364656;
   }
 
+  .social-links{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:18px;
+    margin:38px 0 46px;
+  }
+  .social-icon{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:52px;
+    height:52px;
+    color:var(--dim);
+    border:1px solid var(--line);
+    background-image:
+      linear-gradient(120deg, transparent 30%, rgba(34,230,255,.28) 50%, transparent 70%),
+      linear-gradient(rgba(34,230,255,.03), rgba(34,230,255,.03));
+    background-repeat:no-repeat;
+    background-size:260% 100%, 100% 100%;
+    background-position:180% 0, 0 0;
+    transition:color .3s, border-color .3s, box-shadow .3s,
+               transform .3s, background-position .65s;
+  }
+  .social-icon svg{
+    width:22px;
+    height:22px;
+    display:block;
+    position:relative;
+    z-index:1;
+  }
+  .social-icon:hover{
+    color:var(--cyan);
+    border-color:rgba(34,230,255,.55);
+    box-shadow:0 0 22px rgba(34,230,255,.3), inset 0 0 18px rgba(34,230,255,.07);
+    transform:translateY(-3px);
+    background-position:-80% 0, 0 0;
+  }
+  .social-icon:focus-visible{
+    outline:1px solid var(--cyan);
+    outline-offset:3px;
+  }
+
+  .social-icon::after{
+    content:attr(data-tip);
+    position:absolute;
+    bottom:calc(100% + 12px);
+    left:50%;
+    transform:translate(-50%, 8px);
+    padding:6px 12px;
+    font-size:10.5px;
+    letter-spacing:.15em;
+    white-space:nowrap;
+    color:var(--cyan);
+    background:rgba(3,6,14,.95);
+    border:1px solid rgba(34,230,255,.5);
+    border-radius:10px;
+    box-shadow:0 0 20px rgba(34,230,255,.28);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s, transform .25s;
+    z-index:5;
+  }
+  .social-icon::before{
+    content:'';
+    position:absolute;
+    bottom:calc(100% + 5px);
+    left:50%;
+    width:8px;
+    height:8px;
+    background:rgba(3,6,14,.95);
+    border-right:1px solid rgba(34,230,255,.5);
+    border-bottom:1px solid rgba(34,230,255,.5);
+    transform:translate(-50%, 4px) rotate(45deg);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s, transform .25s;
+    z-index:5;
+  }
+  .social-icon:hover::after{
+    opacity:1;
+    transform:translate(-50%, 0);
+  }
+  .social-icon:hover::before{
+    opacity:1;
+    transform:translate(-50%, 0) rotate(45deg);
+  }
+
   .reveal{
     opacity:0;
     transform:translateY(26px);
@@ -413,6 +533,11 @@
     .pub-tag{grid-column:2;justify-self:start;}
     .comment:hover{transform:none;}
     .scroll-hint{display:none;}
+    .social-links{gap:14px;margin:30px 0 38px;}
+    .social-icon{width:46px;height:46px;}
+    .social-icon svg{width:20px;height:20px;}
+    .social-icon::after,
+    .social-icon::before{display:none;}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important;}
@@ -422,6 +547,7 @@
 </head>
 <body>
 <div id="loader">
+  <canvas id="bootMatrix"></canvas>
   <div class="boot">
     <div id="bootLog"></div>
     <div class="boot-bar"><i id="bootBar"></i></div>
@@ -529,11 +655,40 @@
     <div class="wrap">
       <div class="foot-title">ESTABLISH CONNECTION</div>
 
-      <div class="links">
-        <a href="mailto:artificialmindset@proton.me">EMAIL</a>
+      <div class="social-links">
+        <a class="social-icon" href="mailto:artificialmindset@proton.me" aria-label="Email" data-tip="EMAIL">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"></rect>
+            <path d="M3 6.5l9 6.5 9-6.5"></path>
+          </svg>
+        </a>
+
+        <a class="social-icon" href="https://github.com/AIRexRum"
+           target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-tip="GITHUB">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56
+                     0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68
+                     -1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96
+                     .1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1
+                     -.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 2.9-.39
+                     c.98 0 1.97.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05
+                     .74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.14
+                     0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A10.52 10.52 0 0 0 23.5 12
+                     C23.5 5.65 18.35.5 12 .5z"></path>
+          </svg>
+        </a>
+
+        <a class="social-icon" href="https://x.com/repaiAI"
+           target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" data-tip="TWITTER">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68
+                     l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+          </svg>
+        </a>
       </div>
 
-      <div class="foot-note">© 2026 Nathan Willington · AI.</div>
+      <div class="foot-note">© 2025 Nathan Willington · AI.</div>
     </div>
   </footer>
 </main>
@@ -544,30 +699,190 @@
   const lines = [
     '> BOOT SEQUENCE INITIATED',
     '> LOADING MODULES: CS / BIO / MATH / PHYSICS',
-    '> CALIBRATING NEURAL INTERFACE ...',
-    '> DECRYPTING PROFILE ......... OK',
+    '> MOUNTING VIRTUAL FILESYSTEM ........ OK',
+    '> DECRYPTING PROFILE [##########] 100%',
+    '> SYNCING KNOWLEDGE GRAPH ............ OK',
     '> ACCESS GRANTED'
   ];
-  const logEl = document.getElementById('bootLog');
-  const barEl = document.getElementById('bootBar');
-  let i = 0;
 
-  function step(){
-    if (i < lines.length){
-      const d = document.createElement('div');
-      d.className = 'bl';
-      d.textContent = lines[i];
-      logEl.appendChild(d);
-      i++;
-      barEl.style.width = (i / lines.length * 100) + '%';
-      setTimeout(step, 150 + Math.random() * 130);
-    } else {
-      setTimeout(() => {
-        document.getElementById('loader').classList.add('done');
-      }, 340);
-    }
+  const logEl  = document.getElementById('bootLog');
+  const barEl  = document.getElementById('bootBar');
+  const loader = document.getElementById('loader');
+
+  let lineIdx = 0;
+  let skipped = false;
+  const timers = [];
+
+  function finish(){
+    barEl.style.width = '100%';
+    timers.push(setTimeout(() => loader.classList.add('done'), 800));
   }
-  setTimeout(step, 160);
+
+  function typeLine(){
+    if (skipped) return;
+    if (lineIdx >= lines.length){ finish(); return; }
+
+    const full   = lines[lineIdx];
+    const isLast = lineIdx === lines.length - 1;
+
+    const row = document.createElement('div');
+    row.className = 'bl';
+    logEl.appendChild(row);
+
+    let charIdx = 0;
+    (function typeChar(){
+      if (skipped) return;
+      row.textContent = full.slice(0, ++charIdx);
+
+      if (charIdx < full.length){
+        timers.push(setTimeout(typeChar, 10 + Math.random() * 10));
+      } else {
+        if (isLast) row.classList.add('granted');
+        lineIdx++;
+        barEl.style.width = (lineIdx / lines.length * 100) + '%';
+        timers.push(setTimeout(typeLine, 220 + Math.random() * 140));
+      }
+    })();
+  }
+
+  function skip(){
+    if (skipped) return;
+    skipped = true;
+    timers.forEach(clearTimeout);
+    logEl.innerHTML = lines.map((l, i) =>
+      '<div class="bl' + (i === lines.length - 1 ? ' granted' : '') + '">' + l + '</div>'
+    ).join('');
+    barEl.style.width = '100%';
+    setTimeout(() => loader.classList.add('done'), 450);
+  }
+
+  loader.addEventListener('click', skip, { once: true });
+  window.addEventListener('keydown', skip, { once: true });
+
+  timers.push(setTimeout(typeLine, 400));
+})();
+
+
+(function bootMatrix(){
+  const c = document.getElementById('bootMatrix');
+  if (!c) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const ctx    = c.getContext('2d');
+  const loader = document.getElementById('loader');
+
+  const codeSnippets = [
+    'def f(x): return x',
+    'import numpy as np',
+    'class Foo(Bar): pass',
+    'for i in range(10):',
+    'if x > 0 and y < 0:',
+    'print("hello")',
+    'lambda x: x + 1',
+    'self.x = value',
+    'yield from gen()',
+    'while True: foo()',
+    'int main(void) {',
+    'printf("%d", x);',
+    'for (int i = 0; i < n; i++)',
+    'return 0;',
+    'struct Node *next;',
+    'if (p != NULL) {',
+    'void *p = malloc(n);',
+    'free(p); p = NULL;',
+    'unsigned int n = 0;',
+    'char *s = "hi";',
+    'while (1) { foo(); }',
+    'std::vector<int> v;',
+    'auto x = foo();',
+    'class A : public B {',
+    'template<typename T>',
+    'cout << "hello";',
+    'cin >> x;',
+    'delete[] buf;',
+    'constexpr int N = 10;',
+    'namespace foo {',
+    'nullptr, override',
+    'std::string s;',
+    'x = a + b * c',
+    'else { return -1; }',
+    'goto done; done:',
+    'sizeof(int) == 4',
+    'typedef struct {} S;'
+  ];
+
+  const FONT = 15;
+  let w = 0, h = 0, cols = 0, drops = [], colTokens = [];
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+
+    c.width  = Math.floor(w * dpr);
+    c.height = Math.floor(h * dpr);
+    c.style.width  = w + 'px';
+    c.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    cols  = Math.ceil(w / FONT);
+    drops = Array.from({ length: cols }, () => -Math.random() * (h / FONT) * 1.1);
+    colTokens = Array.from({ length: cols }, () =>
+      codeSnippets[(Math.random() * codeSnippets.length) | 0]
+    );
+
+    ctx.fillStyle = '#03040a';
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function draw(){
+    if (loader.classList.contains('done')) return;
+
+    ctx.fillStyle = 'rgba(3,4,10,0.08)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.font = FONT + 'px "JetBrains Mono", ui-monospace, Menlo, monospace';
+
+    for (let i = 0; i < cols; i++){
+      const x = i * FONT;
+      const y = drops[i] * FONT;
+
+      if (y > 0 && y < h + FONT){
+        const token = colTokens[i];
+        const len   = token.length;
+        const idx   = ((Math.floor(drops[i]) % len) + len) % len;
+        const ch    = token[idx];
+
+        if (ch !== ' '){
+          const r = Math.random();
+          if (r < 0.05){
+            ctx.fillStyle = 'rgba(255,255,255,.92)';
+          } else if (r < 0.11){
+            ctx.fillStyle = 'rgba(255,43,214,.8)';
+          } else {
+            ctx.fillStyle = 'rgba(34,230,255,.6)';
+          }
+          ctx.fillText(ch, x, y);
+        }
+      }
+
+      if (y > h && Math.random() > 0.97){
+        drops[i] = 0;
+        colTokens[i] = codeSnippets[(Math.random() * codeSnippets.length) | 0];
+      } else {
+        drops[i] += 0.5 + Math.random() * 0.7;
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => {
+    clearTimeout(resize._t);
+    resize._t = setTimeout(resize, 180);
+  });
+
+  resize();
+  requestAnimationFrame(draw);
 })();
 
 
